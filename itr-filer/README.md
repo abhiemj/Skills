@@ -31,6 +31,31 @@ it on the official e-Filing portal, then **stops at the preview so you submit**.
 
 ## Install
 
+### Easiest: paste this into Claude Code
+
+Open Claude Code (terminal, desktop app or VS Code) and paste:
+
+```text
+Install the "itr-filer" Claude Code skill (Atlas AI) for me:
+1. Clone https://github.com/abhiemj/Skills.git into a temporary folder.
+2. Copy its itr-filer folder to my personal skills folder: ~/.claude/skills/itr-filer
+   (on Windows: %USERPROFILE%\.claude\skills\itr-filer). If it already exists, ask me before replacing it.
+3. Install the Python packages it needs: pip install pypdf cryptography pdfplumber openpyxl
+   (use python -m pip if pip isn't on PATH; tell me if Python 3 is missing).
+4. Run its tests: python ~/.claude/skills/itr-filer/tests/run_tests.py and show me the result (should be 29/29).
+5. Build the demo data with tests/make_demo.py, start the dashboard with
+   scripts/dashboard.py <skill folder>/tests/demo-work in the background, and give me the link
+   (http://127.0.0.1:8765) so I can press "Live demo".
+6. Tell me whether the Claude in Chrome extension is connected (needed only for filling the portal).
+7. Delete the temporary clone, then tell me how to start: type /itr-filer
+   (restart Claude Code if the command doesn't show up).
+Don't ask me for any PAN, password or tax documents during setup.
+```
+
+When it's done, type **`/itr-filer`** and point Atlas at a folder with your Form 16, AIS and 26AS.
+
+### Manual install
+
 ```bash
 git clone https://github.com/abhiemj/Skills.git
 cp -r Skills/itr-filer ~/.claude/skills/

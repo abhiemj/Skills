@@ -11,6 +11,22 @@ More skills coming.
 
 ## Install a skill
 
+### Easiest: paste this into Claude Code
+
+Replace `<skill-name>` with a folder from the table (e.g. `itr-filer`):
+
+```text
+Install the "<skill-name>" Claude Code skill from https://github.com/abhiemj/Skills.git:
+clone the repo into a temporary folder, copy its <skill-name> folder to ~/.claude/skills/<skill-name>
+(on Windows: %USERPROFILE%\.claude\skills\<skill-name>), asking me first if it already exists.
+Read that skill's README and install anything it says is needed, run its tests if it has any,
+delete the temporary clone, and tell me the command to start it.
+```
+
+Each skill's own README has a ready-made prompt, too.
+
+### Manual
+
 ```bash
 git clone https://github.com/abhiemj/Skills.git
 cp -r Skills/<skill-name> ~/.claude/skills/
