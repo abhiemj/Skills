@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas AI Live</title>
+<style>
+:root{
+  --sky:#3C9BDC; --sky-d:#1F78BC; --sky-l:#E7F2FB; --cloud:#F8F8FC; --scarlet:#E8343A; --scarlet-d:#C9252B; --scarlet-l:#FDECEC;
+  --navy:#0E2A47; --text:#0E2A47; --mute:#5B6B82; --dim:#94A3B8; --line:#E3E9F2; --line2:#D3DDEA; --card:#FFFFFF; --card2:#F3F7FC; --bg2:#F5F8FC;
+  --acc:var(--sky); --acc2:#62B5EC; --cyan:#8FD0FF; --ok:var(--sky-d); --warn:var(--scarlet); --bad:var(--scarlet);
+  --r:18px; --display:"Anton","Bebas Neue","Oswald",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cloud);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1480px;margin:0 auto;padding:0 20px 40px}
+.hero{position:relative;margin:14px 0 18px;border-radius:26px;overflow:hidden;color:#fff;
+  background:
+   radial-gradient(160px 70px at 8% 92%,rgba(255,255,255,.95),transparent 70%),
+   radial-gradient(260px 90px at 22% 100%,rgba(255,255,255,.9),transparent 70%),
+   radial-gradient(220px 80px at 48% 104%,rgba(255,255,255,.85),transparent 70%),
+   radial-gradient(300px 100px at 78% 100%,rgba(255,255,255,.9),transparent 70%),
+   radial-gradient(180px 60px at 96% 90%,rgba(255,255,255,.85),transparent 70%),
+   radial-gradient(260px 60px at 70% 30%,rgba(255,255,255,.28),transparent 70%),
+   radial-gradient(200px 50px at 30% 22%,rgba(255,255,255,.22),transparent 70%),
+   linear-gradient(180deg,#2E8FD6 0%,#3C9BDC 45%,#7CC0EE 100%)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px;padding:10px 14px;background:#fff;color:var(--navy);border-radius:16px;box-shadow:0 8px 28px rgba(14,42,71,.12)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:22px;letter-spacing:1.5px;text-transform:uppercase}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--sky);color:#fff;display:grid;place-items:center;font-style:normal;font-size:17px;font-family:system-ui}
+.logo .ai{color:var(--scarlet)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--cloud);padding:4px 10px;border-radius:999px;color:var(--mute);font-size:12.5px}
+.chip b{color:var(--navy);font-weight:700}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--sky-l);color:var(--sky-d);padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sky);animation:pulse 1.6s infinite}
+.live.idle{background:var(--cloud);color:var(--mute)} .live.idle .dot{background:var(--dim);animation:none}
+.live.wait{background:var(--scarlet-l);color:var(--scarlet-d)} .live.wait .dot{background:var(--scarlet);animation:pulse-w 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(60,155,220,.55)}70%{box-shadow:0 0 0 10px rgba(60,155,220,0)}100%{box-shadow:0 0 0 0 rgba(60,155,220,0)}}
+@keyframes pulse-w{0%{box-shadow:0 0 0 0 rgba(232,52,58,.5)}70%{box-shadow:0 0 0 10px rgba(232,52,58,0)}100%{box-shadow:0 0 0 0 rgba(232,52,58,0)}}
+.demo{background:var(--scarlet-l);color:var(--scarlet-d);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.heroin{padding:8px 34px 6px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px}
+.eyebrow{color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;display:inline-block;background:var(--scarlet);padding:4px 10px;border-radius:6px}
+.hero h1{margin:6px 0 0;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.88;font-size:clamp(64px,10vw,150px);letter-spacing:.5px;color:#fff;text-shadow:0 6px 30px rgba(14,42,71,.18)}
+.hero h1.swap{animation:swap .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{0%{opacity:0;transform:translateY(24px) scale(.98)}100%{opacity:1;transform:none}}
+.lede{margin:8px 0 0;font-size:16px;font-weight:600;max-width:560px;color:#fff;text-shadow:0 1px 10px rgba(14,42,71,.2)}
+.herostat{background:rgba(255,255,255,.96);color:var(--navy);border-radius:18px;padding:14px 18px;min-width:230px;box-shadow:0 10px 30px rgba(14,42,71,.15);margin-bottom:6px}
+.herostat .l{font-size:12px;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.herostat .v{font-family:var(--display);font-size:50px;line-height:1;color:var(--sky-d);margin-top:4px}
+.herostat .v.pay{color:var(--scarlet)}
+.stepper{margin:18px 14px 14px;background:rgba(255,255,255,.96);color:var(--navy);border-radius:18px;padding:14px 18px 12px;box-shadow:0 8px 28px rgba(14,42,71,.1)}
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.step{text-align:center}
+.step .n{width:34px;height:34px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--cloud);border:2px solid var(--line2);color:var(--dim);transition:.4s}
+.step .t{font-size:12px;color:var(--dim);line-height:1.25;font-weight:600}
+.step.done .n{background:var(--sky);border-color:var(--sky);color:#fff}
+.step.done .t{color:var(--mute)}
+.step.active .n{border-color:var(--scarlet);background:var(--scarlet);color:#fff;box-shadow:0 0 0 6px rgba(232,52,58,.15)}
+.step.active .t{color:var(--navy);font-weight:800}
+.bar{height:6px;background:var(--line);border-radius:99px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--sky-d));transition:width .8s ease;border-radius:99px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;box-shadow:0 4px 18px rgba(14,42,71,.05)}
+.card h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--scarlet);font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3 .cnt{margin-left:auto;font-size:11px;background:var(--sky-l);color:var(--sky-d);padding:2px 9px;border-radius:99px;letter-spacing:0;font-weight:700;text-transform:none}
+.span2{grid-column:span 2}.span3{grid-column:1/-1}.rows2{grid-column:3;grid-row:1 / span 5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--cloud);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .l{color:var(--mute);font-size:12px;font-weight:600}
+.kpi .v{font-family:var(--display);font-size:32px;line-height:1.1;margin-top:4px;color:var(--navy);letter-spacing:.3px}
+.kpi.good{background:var(--sky);border-color:var(--sky)} .kpi.good .l{color:#fff;opacity:.9} .kpi.good .v{color:#fff}
+.kpi.bad{background:var(--scarlet);border-color:var(--scarlet)} .kpi.bad .l{color:#fff;opacity:.9} .kpi.bad .v{color:#fff}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.mini>div{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px}
+.mini .l{color:var(--mute);font-size:11.5px;font-weight:600}.mini .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.duel .row{display:grid;grid-template-columns:70px 1fr 110px;align-items:center;gap:10px;margin:10px 0}
+.duel .lbl{font-weight:700}
+.track{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.track .new{background:var(--sky)} .track .old{background:var(--scarlet)}
+.track .h{background:#B8C6D8} .track .hw{background:var(--sky)}
+.duel .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.winner{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--sky);color:#fff;font-weight:700}
+.hra{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hra .hd{font-size:11.5px;color:var(--scarlet);font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.hra .row{grid-template-columns:150px 1fr 90px!important;margin:7px 0!important}
+.hra .lbl{font-weight:500!important;font-size:12.5px;color:var(--mute)}
+.hra .row.win .lbl{color:var(--navy);font-weight:800!important}
+.muted{color:var(--mute)} .small{font-size:12px}
+.wf{display:flex;flex-direction:column;gap:4px;max-height:380px;overflow:auto}
+.wf .ln{display:grid;grid-template-columns:1fr auto;gap:10px;padding:7px 10px;border-radius:10px;background:var(--bg2);opacity:0;transform:translateX(-8px);animation:in .45s forwards}
+.wf .ln.neg .a{color:var(--scarlet)} .wf .ln.tot{background:var(--sky-l);font-weight:800;color:var(--navy)}
+.wf .a{font-variant-numeric:tabular-nums;font-weight:600}
+@keyframes in{to{opacity:1;transform:none}}
+.feed{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto;padding-right:4px}
+.ev{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px;border-radius:12px;background:var(--bg2);border:1px solid transparent;animation:in .4s forwards;opacity:0}
+.ev.newest{border-color:var(--sky);background:#fff;box-shadow:0 4px 16px rgba(60,155,220,.15)}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:#fff;border:1px solid var(--line)}
+.ev .tt{font-weight:700}
+.ev .dd{color:var(--mute);font-size:12.5px;margin-top:2px;white-space:pre-wrap}
+.ev .ts{color:var(--dim);font-size:11px;margin-top:4px}
+.t-read .ic,.t-calc .ic,.t-section .ic,.t-done .ic{background:var(--sky-l);border-color:transparent}
+.t-fix .ic,.t-warn .ic,.t-error .ic,.t-ask .ic{background:var(--scarlet-l);border-color:transparent}
+.typing{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--scarlet);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.fixes{display:flex;flex-direction:column;gap:10px}
+.fx{padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);animation:in .4s forwards;opacity:0}
+.fx .f{font-weight:700;margin-bottom:6px}
+.fx .vals{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.fx .o{color:var(--scarlet);text-decoration:line-through;text-decoration-thickness:2px;font-weight:600}
+.fx .arrow{color:var(--dim)} .fx .nw{color:var(--sky-d);font-weight:800;font-size:15px}
+.fx .src{color:var(--mute);font-size:12px;margin-top:6px}
+.st{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;margin-left:auto;text-transform:uppercase;letter-spacing:.05em}
+.st.proposed{background:var(--scarlet-l);color:var(--scarlet-d)}.st.approved,.st.applied{background:var(--sky-l);color:var(--sky-d)}
+.st.verified{background:var(--sky);color:#fff}.st.rejected{background:var(--scarlet);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-top:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-top:none}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
+.flag.ok{background:var(--sky-l);color:var(--sky-d)}.flag.mm{background:var(--scarlet-l);color:var(--scarlet-d)}.flag.red{background:var(--scarlet);color:#fff}
+.redbanner{padding:10px 12px;border-radius:12px;background:var(--scarlet);color:#fff;font-weight:700;margin-bottom:10px}
+#recon{overflow-x:auto;overflow-y:hidden}
+/* hand-off: Atlas stops, the user submits */
+.stopbar{position:relative;padding:12px 16px;background:linear-gradient(0deg,rgba(232,52,58,.97),rgba(232,52,58,.9));color:#fff;
+  font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px;animation:stopin .5s cubic-bezier(.2,1.2,.4,1) both}
+.stopbar small{display:block;font-weight:600;font-size:12.5px;opacity:.95}
+.stopbar .hand{font-size:26px}
+@keyframes stopin{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.hot{position:absolute;border:3px solid var(--scarlet);border-radius:10px;box-shadow:0 0 0 6px rgba(232,52,58,.25);animation:hot 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes hot{0%,100%{box-shadow:0 0 0 4px rgba(232,52,58,.3)}50%{box-shadow:0 0 0 14px rgba(232,52,58,0)}}
+.hot span{position:absolute;right:0;bottom:calc(100% + 10px);white-space:nowrap;background:var(--scarlet);color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(232,52,58,.35)}
+.hot span:after{content:"";position:absolute;right:22px;top:100%;border:7px solid transparent;border-top-color:var(--scarlet)}
+.browser.stopped{border-color:var(--scarlet);box-shadow:0 0 0 3px rgba(232,52,58,.35),0 12px 34px rgba(232,52,58,.2)}
+.finale{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:24px;overflow:auto;
+  background:radial-gradient(400px 140px at 15% 100%,rgba(255,255,255,.9),transparent 70%),radial-gradient(520px 160px at 85% 100%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#2E8FD6,#7CC0EE)}
+.finale.on{display:grid;animation:fadein .5s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.fin{width:min(1060px,100%);color:#fff;text-align:left}
+.fin .eyebrow{background:var(--scarlet)}
+.fin h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(70px,11vw,160px);line-height:.88;margin:10px 0 6px;text-shadow:0 8px 34px rgba(14,42,71,.2);animation:swap .7s cubic-bezier(.2,.8,.2,1) both}
+.fin .lead{font-size:19px;font-weight:700;margin:0 0 22px;text-shadow:0 1px 10px rgba(14,42,71,.2)}
+.fincols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fbox{background:#fff;color:var(--navy);border-radius:20px;padding:18px 20px;box-shadow:0 14px 40px rgba(14,42,71,.18);animation:in .5s both}
+.fbox.you{border:3px solid var(--scarlet);animation-delay:.35s}
+.fbox h4{margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--sky-d)}
+.fbox.you h4{color:var(--scarlet)}
+.fbox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fbox li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15.5px;font-weight:600;line-height:1.35;opacity:0;animation:in .45s forwards}
+.fbox li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;color:#fff;background:var(--sky)}
+.fbox.you li b{background:var(--scarlet)}
+.fbox li small{display:block;font-size:12.5px;color:var(--mute);font-weight:500}
+.finfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.finfoot .pill{background:#fff;color:var(--sky-d);font-family:var(--display);font-size:30px;padding:6px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(14,42,71,.15)}
+.finfoot .pill.pay{color:var(--scarlet)}
+.finfoot .note{font-weight:700;text-shadow:0 1px 8px rgba(14,42,71,.25)}
+.finfoot .close{margin-left:auto;font-size:12px;opacity:.85}
+@media (max-width:760px){.fincols{grid-template-columns:1fr}}
+/* step-by-step story */
+.tl{display:flex;flex-direction:column;max-height:1250px;overflow:auto;padding:2px 4px 2px 0;scroll-behavior:smooth}
+.stp{display:grid;grid-template-columns:38px 1fr;gap:12px;position:relative;padding-bottom:14px}
+.stp .rail{position:relative;display:flex;justify-content:center}
+.stp .rail:after{content:"";position:absolute;top:36px;bottom:-14px;width:3px;border-radius:3px;background:var(--line)}
+.stp:last-child .rail:after{display:none}
+.stp.done .rail:after{background:var(--sky)}
+.stp .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:#fff;border:2px solid var(--line2);color:var(--dim);z-index:1}
+.stp.done .num{background:var(--sky);border-color:var(--sky);color:#fff}
+.stp.now .num{background:var(--scarlet);border-color:var(--scarlet);color:#fff;animation:pulse-w 1.6s infinite}
+.stp .body{padding:4px 2px;min-width:0}
+.stp.now .body{background:#fff;border:2px solid var(--scarlet);border-radius:14px;padding:10px 12px;box-shadow:0 10px 26px rgba(232,52,58,.14)}
+.sh{display:flex;align-items:center;gap:8px}
+.sn{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--dim);white-space:nowrap}
+.stp.now .sn{color:var(--scarlet)} .stp.done .sn{color:var(--sky-d)}
+.sh b{font-size:15px;color:var(--navy);line-height:1.2} .stp.next .sh b{color:var(--dim)}
+.badge{margin-left:auto;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.06em;white-space:nowrap}
+.stp.done .badge{background:var(--sky-l);color:var(--sky-d)} .stp.now .badge{background:var(--scarlet);color:#fff} .stp.next .badge{background:var(--cloud);color:var(--dim);border:1px solid var(--line)}
+.sd{font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+.stp.next .sd{color:var(--dim)}
+.sum{margin-top:6px;font-size:13px;font-weight:700;color:var(--sky-d)}
+.acts{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.act{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13.5px;line-height:1.35;color:var(--navy);animation:in .35s both}
+.act small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.act .tick{color:var(--sky-d);font-weight:800}
+.act.cur{font-weight:700} .act.cur .tick{color:var(--scarlet)}
+.act.wait{color:var(--scarlet-d)}
+.secs{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.sec{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:6px 9px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
+.sec i{font-style:normal;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;border:2px solid var(--line2);background:#fff;flex:none}
+.sec.confirmed{color:var(--navy)} .sec.confirmed i{background:var(--sky);border-color:var(--sky);color:#fff}
+.sec.checking{border-color:var(--scarlet);background:#fff;color:var(--navy)} .sec.checking i{border-color:var(--scarlet)}
+.sec.user{border-style:dashed;background:#fff}
+.sec em{margin-left:auto;font-style:normal;font-size:11px;color:var(--dim);font-weight:700}
+/* chrome-style portal window */
+.browser{border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 12px 34px rgba(14,42,71,.14);background:#fff}
+.bbar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#EDF1F6;border-bottom:1px solid var(--line)}
+.bbar .dots{display:flex;gap:6px}.bbar .dots i{width:11px;height:11px;border-radius:50%;background:#D3DBE6}
+.bbar .dots i:first-child{background:#F2A3A6}
+.url{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url b{color:var(--navy);font-weight:600}
+.atag{font-size:11.5px;font-weight:800;color:#fff;background:var(--sky);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.atag.idle{background:var(--line2);color:var(--mute)}
+.browser .shot{border:0;border-radius:0;aspect-ratio:16/9;background:#F5F7FB}
+.browser .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top center;background:#F5F7FB;animation:imgin .5s ease-out}
+@keyframes imgin{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
+.shot .chip{position:absolute;right:12px;top:12px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;box-shadow:0 6px 18px rgba(14,42,71,.25)}
+.shotcap{margin-top:10px;font-size:15px;font-weight:700;color:var(--navy);min-height:22px}
+.shotcap small{display:block;font-size:12.5px;color:var(--mute);font-weight:500;margin-top:2px}
+.credit{font-size:11px;color:var(--dim);margin-top:6px}
+/* document reading */
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.doc{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);transition:border-color .3s,background .3s}
+.doc.scanning{border-color:var(--sky);background:#fff;box-shadow:0 6px 22px rgba(60,155,220,.18)}
+.doc.done{background:#fff}
+.paper{position:relative;height:118px;border-radius:8px;background:#fff;border:1px solid var(--line2);padding:12px 9px;overflow:hidden;box-shadow:0 3px 10px rgba(14,42,71,.06)}
+.paper .hd{height:7px;width:55%;border-radius:4px;background:var(--navy);opacity:.75;margin-bottom:9px}
+.paper .pl{height:5px;border-radius:3px;background:#DCE4EE;margin:6px 0;transition:background .3s}
+.paper .pl.hit{background:var(--sky);box-shadow:0 0 0 2px rgba(60,155,220,.25)}
+.paper .tag{position:absolute;right:6px;top:6px;font:800 8.5px system-ui;letter-spacing:.06em;color:#fff;background:var(--scarlet);padding:2px 5px;border-radius:4px}
+.beam{position:absolute;left:0;right:0;height:26px;top:-30px;background:linear-gradient(180deg,transparent,rgba(60,155,220,.35),transparent);border-bottom:2px solid var(--sky);display:none}
+.doc.scanning .beam{display:block;animation:beam 1.1s ease-in-out infinite alternate}
+@keyframes beam{from{top:-10px}to{top:100px}}
+.dname{font-family:var(--display);font-size:22px;line-height:1;text-transform:uppercase;letter-spacing:.4px;color:var(--navy)}
+.dstat{font-size:12px;font-weight:700;color:var(--dim);margin:4px 0 8px}
+.doc.scanning .dstat{color:var(--sky-d)} .doc.done .dstat{color:var(--sky-d)}
+.fields{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.fields li{font-size:12.5px;padding:5px 8px;border-radius:8px;background:var(--sky-l);color:var(--navy);font-weight:600;animation:fieldin .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes fieldin{from{opacity:0;transform:translateX(-10px) scale(.96)}to{opacity:1;transform:none}}
+
+/* row-by-row comparison animation */
+.ticker{display:flex;align-items:center;gap:6px;margin:-2px 0 12px;padding:9px 14px;border-radius:12px;background:var(--sky-l);color:var(--sky-d);font-weight:600;font-size:13.5px}
+.ticker b{color:var(--navy)} .ticker.bad{background:var(--scarlet-l);color:var(--scarlet-d)} .ticker.bad b{color:var(--scarlet-d)}
+.ticker:empty{display:none}
+#recon tr.pend td{opacity:.3}
+#recon tr.rlive .c{transition:opacity .3s,transform .3s}
+#recon tr.rlive .c:not(.in){opacity:0;transform:translateY(6px)}
+#recon tr.rscan td{background:var(--sky-l)}
+#recon tr.rscan td:first-child{box-shadow:inset 4px 0 0 var(--sky);font-weight:700}
+#recon tr.hitbad td{animation:flashbad 1.4s ease-out}
+#recon tr.hitok td{animation:flashok 1s ease-out}
+@keyframes flashbad{0%{background:#F9C9CB}100%{background:transparent}}
+@keyframes flashok{0%{background:var(--sky-l)}100%{background:transparent}}
+#recon tr.rlive .c.in .flag{animation:chip .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chip{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,var(--sky-l),#fff);aspect-ratio:16/10;display:grid;place-items:center;position:relative}
+.shot img{width:100%;height:100%;object-fit:contain;background:#fff}
+.shot .ph{color:var(--mute);text-align:center;padding:20px}
+.shot .cap{position:absolute;left:10px;bottom:10px;background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(60,155,220,.22) 50%,transparent 100%);height:30%;animation:scan 2.4s linear infinite;pointer-events:none}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(340%)}}
+.cl{display:flex;flex-direction:column;gap:8px}
+.cli{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-weight:600}
+.cli .b{width:22px;height:22px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;flex:none;background:#fff}
+.cli.confirmed .b{background:var(--sky);border-color:var(--sky);color:#fff}
+.cli.checking{border-color:var(--scarlet);background:#fff} .cli.checking .b{border-color:var(--scarlet);animation:pulse-w 1.6s infinite}
+.cli .cnt2{margin-left:auto;color:var(--dim);font-size:12px;font-weight:600}
+.cli.user{border-style:dashed;background:#fff}
+.guard{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:12.5px}
+.guard span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+.guard b{color:var(--scarlet);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
+.empty{color:var(--dim);font-size:13px;padding:8px 2px}
+.ctrl{display:flex;gap:8px;align-items:center}
+.play{border:0;cursor:pointer;color:#fff;font:700 13.5px system-ui,sans-serif;padding:9px 18px;border-radius:999px;background:var(--scarlet);box-shadow:0 6px 18px rgba(232,52,58,.35);display:flex;align-items:center;gap:8px}
+.play:hover{background:var(--scarlet-d)} .play:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.speed{background:#fff;border:1px solid var(--line2);color:var(--navy);border-radius:999px;padding:7px 10px;font:700 12.5px system-ui,sans-serif}
+body.playing .ctrl{display:none}
+.cd{position:fixed;inset:0;display:none;place-items:center;z-index:50;
+  background:radial-gradient(400px 140px at 20% 100%,rgba(255,255,255,.9),transparent 70%),radial-gradient(500px 160px at 80% 100%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#2E8FD6,#7CC0EE)}
+.cd.on{display:grid}
+.cd div{font-family:var(--display);font-size:min(40vw,280px);color:#fff;text-shadow:0 10px 40px rgba(14,42,71,.25);animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(.4);opacity:0}40%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:.95}}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%) translateY(calc(-100% - 40px));background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;z-index:40;transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 40px rgba(14,42,71,.3);max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:45;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.95}}
+.hint{position:fixed;right:14px;bottom:12px;color:var(--dim);font-size:11.5px;display:none}
+body.playing .hint{display:block}
+.card.focus{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky),0 12px 36px rgba(60,155,220,.25);transition:box-shadow .4s,border-color .4s}
+@media (max-width:1100px){.rows2{grid-column:auto;grid-row:auto}.grid{grid-template-columns:1fr 1fr}.span3{grid-column:1/-1}.kpis,.mini{grid-template-columns:repeat(2,1fr)}.heroin{grid-template-columns:1fr}}
+@media (max-width:720px){.wrap{padding:0 16px 30px}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.rows2{grid-row:auto}.steps{grid-template-columns:repeat(4,1fr);row-gap:14px}.live{margin-left:0}.heroin{padding:6px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <nav class="top">
+      <div class="logo"><i>&#9650;</i>Atlas <span class="ai">AI</span></div>
+      <div class="chips" id="chips"></div>
+      <div id="demo"></div>
+      <div class="ctrl">
+        <button class="play" id="playBtn" title="Replay the whole run from the start with a 3-2-1 countdown (Esc stops)">&#9679; Live demo</button>
+        <select class="speed" id="speed" aria-label="Playback speed"><option value="1">1&times;</option><option value="1.5">1.5&times;</option><option value="2">2&times;</option><option value="0.7">0.7&times;</option></select>
+      </div>
+      <div class="live idle" id="live"><span class="dot"></span><span id="liveTxt">Waiting for Atlas</span></div>
+    </nav>
+    <div class="heroin">
+      <div>
+        <span class="eyebrow">AI tax agent &middot; file with confidence</span>
+        <h1 id="headline">File smart.</h1>
+        <p class="lede" id="lede">Your income tax return, built step by step and checked against Form 16, AIS and 26AS.</p>
+      </div>
+      <div class="herostat" id="herostat" hidden><div class="l" id="hsL">Refund to you</div><div class="v" id="hsV">&#8377;0</div></div>
+    </div>
+    <div class="stepper">
+      <div class="steps" id="steps"></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card span2">
+      <h3>Reading your documents <span class="cnt" id="docCount">0 / 3</span></h3>
+      <div class="docs" id="docs"></div>
+    </div>
+    <div class="card span2">
+      <h3>Your numbers <span class="cnt" id="kpiNote">recommended regime</span></h3>
+      <div class="kpis" id="kpis"></div>
+      <div class="mini" id="mini"></div>
+    </div>
+    <div class="card rows2">
+      <h3>What Atlas is doing, step by step <span class="cnt" id="evCount">step 0 of 7</span></h3>
+      <div class="tl" id="tl"></div>
+    </div>
+    <div class="card span2" id="portalCard">
+      <h3>Live portal: Atlas in your Chrome <span class="cnt" id="shotCount">waiting</span></h3>
+      <div class="browser">
+        <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><div class="url">🔒 <b>eportal.incometax.gov.in</b>/iec/foservices/#/<span id="urlPath">login</span></div><span class="atag idle" id="atag">Atlas idle</span></div>
+        <div class="shot" id="shot"><div class="ph">The portal opens here in Step 6. You log in; Atlas checks each section.</div></div>
+      </div>
+      <div class="shotcap" id="shotcap"></div>
+      <div class="credit" id="credit"></div>
+    </div>
+
+    <div class="card duel">
+      <h3>Old vs new regime</h3>
+      <div id="duel"><div class="empty">Shows up after the tax calculation.</div></div>
+    </div>
+    <div class="card">
+      <h3>Calculation, step by step <span class="cnt" id="wfReg"></span></h3>
+      <div class="wf" id="wf"><div class="empty">Waiting for tax_calc.py…</div></div>
+    </div>
+
+    <div class="card span2">
+      <h3>Corrections on the portal <span class="cnt" id="fxCount">0</span></h3>
+      <div class="fixes" id="fixes"><div class="empty">When the portal's pre-filled value differs from your documents, the old → new value shows here, with its source and whether you approved it.</div></div>
+    </div>
+
+    <div class="card span3">
+      <h3>Mismatch check: Form 16 vs AIS vs 26AS <span class="cnt" id="rcCount"></span></h3>
+      <div class="ticker" id="rcTicker"></div>
+      <div id="recon"><div class="empty">Waiting for reconcile.py…</div></div>
+    </div>
+  </div>
+
+  <div class="guard">
+    <b>Guardrails:</b>
+    <span>🔒 You log in</span><span>🚫 Claude never types PAN · Aadhaar · bank no. · password · OTP</span>
+    <span>✋ Every change needs your OK</span><span>🛑 Stops at preview: you submit and e-verify</span><span>💻 Runs only on this laptop (127.0.0.1)</span>
+  </div>
+</div>
+
+<div class="cd" id="cd"><div id="cdn">3</div></div>
+<div class="toast" id="toast"></div>
+<div class="finale" id="finale"></div>
+<div class="hint">Esc to stop the demo</div>
+<script>
+const PHASES=["Year & form","Documents","Income profile","Check & calculate","Fill plan","Portal filling","Your review"];
+const SECTIONS=["Personal Information","Gross Total Income","Total Deductions","Tax Paid","Total Tax Liability"];
+const ICONS={compare:"🔎",phase:"🧭",step:"⚙️",read:"📄",ask:"💬",calc:"🧮",fix:"✏️",section:"✅",warn:"⚠️",screenshot:"📸",done:"🎉",error:"⛔"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr=n=>(n<0?"−₹":"₹")+Math.abs(Math.round(n)).toLocaleString("en-IN");
+let seen=0, lastKey="", kpiPrev={};
+
+function countUp(el,to){const from=kpiPrev[el.id]??0;kpiPrev[el.id]=to;const t0=performance.now(),d=900;
+  const f=t=>{const p=Math.min((t-t0)/d,1),e=1-Math.pow(1-p,3);el.textContent=inr(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+function render(s){
+  const m=s.meta||{}, ev=s.events||[];
+  // chips
+  $("chips").innerHTML=[["AY",m.assessment_year],["Form",m.itr_form],["Filing",m.filing_type],["Regime",m.regime||s.tax?.recommended_regime]]
+    .filter(x=>x[1]).map(([k,v])=>`<span class="chip">${k} <b>${esc(v)}</b></span>`).join("");
+  $("demo").innerHTML=m.demo?'<span class="demo">DEMO DATA: sample profile, not a real return</span>':"";
+  // phases
+  const ph={};ev.filter(e=>e.type==="phase").forEach(e=>ph[e.phase]=e.status);
+  let active=-1;PHASES.forEach((_,i)=>{if(ph[i]==="active")active=i});
+  const doneCount=PHASES.filter((_,i)=>ph[i]==="done").length;
+  $("steps").innerHTML=PHASES.map((t,i)=>`<div class="step ${ph[i]==="done"?"done":i===active?"active":""}"><div class="n">${ph[i]==="done"?"✓":i}</div><div class="t">${t}</div></div>`).join("");
+  $("bar").style.width=Math.min(100,(doneCount+(active>=0?.5:0))/PHASES.length*100)+"%";
+  // live pill
+  const last=ev[ev.length-1];
+  const live=$("live");
+  if(!last){live.className="live idle";$("liveTxt").textContent="Waiting for Atlas"}
+  else if(last.type==="ask"||last.status==="proposed"){live.className="live wait";$("liveTxt").textContent="Waiting for your answer"}
+  else if(last.type==="done"){live.className="live idle";$("liveTxt").textContent="Ready for your review"}
+  else {live.className="live";$("liveTxt").textContent="Atlas is working"}
+  // hero headline follows the phase; lede shows what Atlas is doing right now
+  const HEAD=["Decide.","Read.","Profile.","Calculate.","Plan.","Fill.","Review."];
+  const head=!last?"File smart.":last.type==="done"?"Your turn.":active>=0?HEAD[active]:"File smart.";
+  const h1=$("headline");if(h1.textContent!==head){h1.textContent=head;h1.classList.remove("swap");void h1.offsetWidth;h1.classList.add("swap")}
+  $("lede").textContent=last?last.title:"Your income tax return, built step by step and checked against Form 16, AIS and 26AS.";
+  if(s.tax){const rr=s.tax.results[s.tax.recommended_regime],rf=rr.net_refund>0;$("herostat").hidden=false;
+    $("hsL").textContent=rf?"Refund to you":"Tax to pay";const hv=$("hsV");hv.className="v"+(rf?"":" pay");
+    const want=rf?rr.net_refund:rr.net_payable;if(hv.dataset.to!==String(want)){hv.dataset.to=want;countUp(hv,want)}}
+  else $("herostat").hidden=true;
+  // step-by-step story (oldest first, grouped by step)
+  if(ev.length!==seen){renderSteps(ev,live.className==="live");seen=ev.length}
+  // tax
+  const tax=s.tax;
+  if(tax){
+    const rec=tax.recommended_regime,r=tax.results[rec];
+    $("kpiNote").textContent=rec+" regime";
+    const refund=r.net_refund>0;
+    if(!$("k1")) $("kpis").innerHTML=`<div class="kpi"><div class="l">Total income</div><div class="v" id="k1">₹0</div></div>
+      <div class="kpi"><div class="l">Tax liability</div><div class="v" id="k2">₹0</div></div>
+      <div class="kpi"><div class="l">Already paid (TDS)</div><div class="v" id="k3">₹0</div></div>
+      <div class="kpi" id="k4c"><div class="l" id="k4l"></div><div class="v" id="k4">₹0</div></div>`;
+    const key=JSON.stringify(r);
+    if(key!==lastKey){lastKey=key;
+      countUp($("k1"),r.total_income);countUp($("k2"),r.total_tax_liability);countUp($("k3"),r.taxes_paid);
+      $("k4c").className="kpi "+(refund?"good":"bad");$("k4l").textContent=refund?"Refund to you":"You pay";
+      countUp($("k4"),refund?r.net_refund:r.net_payable);
+      // duel
+      const res=tax.results,keys=Object.keys(res);
+      const net=k=>res[k].total_tax_liability;const mx=Math.max(...keys.map(net),1);
+      $("duel").innerHTML=keys.map(k=>`<div class="row"><div class="lbl">${k==="new"?"New":"Old"}</div><div class="track"><i class="${k}" data-w="${Math.max(2,net(k)/mx*100)}"></i></div><div class="amt">${inr(net(k))}</div></div>`).join("")+
+        (keys.length>1?`<div class="winner">🏆 ${rec==="new"?"New":"Old"} regime saves ${inr(tax.saving_vs_other_regime||0)}</div>`:`<div class="winner">Belated return: only the new regime is allowed</div>`)+
+        `<div class="small muted" style="margin-top:8px">Rules: ${esc(tax.rules_verified)}</div>`+
+        ((res.old?.hra_calculation||[]).map(h=>{const vals=[["Actual HRA received",h.a_actual_hra],["Rent − 10% of basic+DA",h.b_rent_minus_10pct],[`${h.metro?"50":"40"}% of basic+DA`,h.c_pct_of_salary]];
+          const mx2=Math.max(...vals.map(v=>v[1]),1);
+          return `<div class="hra"><div class="hd">HRA exemption (old regime) · least of three</div>`+
+            vals.map(([l,v])=>`<div class="row ${v===h.exemption?"win":""}"><div class="lbl">${v===h.exemption?"✓ ":""}${l}</div><div class="track"><i class="${v===h.exemption?"hw":"h"}" data-w="${Math.max(2,v/mx2*100)}"></i></div><div class="amt">${inr(v)}</div></div>`).join("")+
+            `<div class="small muted">Exempt ${inr(h.exemption)} · taxable HRA ${inr(h.taxable_hra)}${h.notes.length?" · "+esc(h.notes[0]):""}</div></div>`}).join(""));
+      requestAnimationFrame(()=>document.querySelectorAll(".track i").forEach(i=>i.style.width=i.dataset.w+"%"));
+      // waterfall
+      $("wfReg").textContent=rec+" regime";
+      $("wf").innerHTML=r.lines.map(([k,v],i)=>`<div class="ln ${v<0?"neg":""} ${/^(Income from salary|Gross total|Total income)/.test(k)?"tot":""}" style="animation-delay:${i*90}ms"><span>${esc(k)}</span><span class="a">${inr(v)}</span></div>`).join("")+
+        [["Tax on slab income",r.tax_on_normal_income],["Tax on capital gains",r.tax_on_special_rate_income],["Rebate 87A",-r.rebate_87a],["Surcharge",r.surcharge],["Cess 4%",r.cess],["Tax liability",r.total_tax_liability],["Less: TDS / taxes paid",-r.taxes_paid],["Late fee 234F",r.late_fee_234f]]
+        .filter(([k,v])=>v||k==="Tax liability").map(([k,v],j)=>`<div class="ln ${v<0?"neg":""} ${k==="Tax liability"?"tot":""}" style="animation-delay:${(r.lines.length+j)*90}ms"><span>${k}</span><span class="a">${inr(v)}</span></div>`).join("")+
+        `<div class="ln tot" style="animation-delay:${(r.lines.length+9)*90}ms"><span>${refund?"Refund":"Payable"}</span><span class="a" style="color:${refund?"var(--ok)":"var(--warn)"}">${inr(refund?r.net_refund:r.net_payable)}</span></div>`;
+    }
+  } else if(!$("k1")) $("kpis").innerHTML='<div class="empty">Numbers appear once the calculation runs.</div>';
+  renderDocs(ev);
+  // corrections: latest status per field
+  const fx={};ev.filter(e=>e.type==="fix").forEach(e=>{fx[e.field||e.title]={...(fx[e.field||e.title]||{}),...e}});
+  const fl=Object.values(fx);
+  $("fxCount").textContent=fl.length;
+  if(fl.length)$("fixes").innerHTML=fl.reverse().map(f=>`<div class="fx"><div style="display:flex;align-items:center;gap:8px"><div class="f">${esc(f.field||f.title)}</div><span class="st ${esc(f.status||"proposed")}">${esc(f.status||"proposed")}</span></div>
+    <div class="vals"><span class="o">${esc(f.old??"—")}</span><span class="arrow">→</span><span class="nw">${esc(f.new??"—")}</span></div>
+    ${f.source?`<div class="src">Source: ${esc(f.source)}</div>`:""}${f.detail?`<div class="src">${esc(f.detail)}</div>`:""}</div>`).join("");
+  // live portal window
+  renderPortal(ev,live.className==="live",m);
+  // mini stats
+  const rc=s.recon;
+  if(tax){const r=tax.results[tax.recommended_regime];
+    const eff=r.total_income?(r.total_tax_liability/r.total_income*100):0;
+    const applied=fl.filter(f=>["applied","verified"].includes(f.status)).length;
+    $("mini").innerHTML=`<div><div class="l">Effective tax rate</div><div class="v">${eff.toFixed(1)}%</div></div>
+      <div><div class="l">Saved by regime choice</div><div class="v" style="color:var(--ok)">${inr(tax.saving_vs_other_regime||0)}</div></div>
+      <div><div class="l">Mismatches caught</div><div class="v" style="color:${rc&&rc.mismatches?"var(--warn)":"var(--text)"}">${rc?rc.mismatches:"—"}</div></div>
+      <div><div class="l">Corrections made</div><div class="v">${applied} / ${fl.length}</div></div>`;}
+  if(rc){const key=JSON.stringify(rc);
+    if(key!==reconKey){const first=!reconKey&&(!!replay||performance.now()>3000);reconKey=key;reconAnimMs=buildRecon(rc,first)}}
+}
+
+// ------------------------------------------------------------------ step-by-step story
+const STEPS=[
+  ["Check year & form","Which return you can file today, and which ITR form fits you"],
+  ["Read your documents","Form 16, AIS and 26AS, read on your laptop. Nothing is uploaded."],
+  ["Build your income profile","Every number with the document it came from. You confirm it."],
+  ["Compare & calculate","Mismatch check, then old vs new regime with exact Python math"],
+  ["Make the filing plan","What should go in each section of the portal"],
+  ["Fill the portal","Atlas opens incometax.gov.in in Chrome. You log in; it checks every section and fixes only what you approve."],
+  ["Your review","Atlas stops at preview. You tick the declaration, submit and e-verify."]];
+const ACT_ICON={read:"📄",ask:"💬",calc:"🧮",compare:"🔎",fix:"✏️",warn:"⚠️",section:"🧾",screenshot:"🖥️",step:"›",done:"🎉",error:"⛔"};
+let lastNow=-1;
+function renderSteps(ev,working){
+  const groups=STEPS.map(()=>[]),st=STEPS.map(()=>"next"),sum=STEPS.map(()=>"");let cur=0;
+  for(const e of ev){
+    if(e.type==="phase"){cur=e.phase;st[e.phase]=e.status==="done"?"done":"now";if(e.status==="done")sum[e.phase]=e.title;continue}
+    if(e.type==="done"){st[6]="done";sum[6]=e.title}
+    groups[cur].push(e)}
+  const nowIdx=st.indexOf("now");
+  $("evCount").textContent=nowIdx>=0?`step ${nowIdx+1} of 7`:st.every(x=>x==="done")?"all 7 done":`step ${Math.max(0,st.lastIndexOf("done")+1)} of 7`;
+  const sec={};ev.filter(e=>e.type==="section").forEach(e=>sec[e.section]=e.status);
+  $("tl").innerHTML=STEPS.map(([t,d],i)=>{
+    const s=st[i],acts=groups[i].filter(e=>e.type!=="section"||e.status==="confirmed");
+    let inner="";
+    if(s==="now"){
+      inner=`<ul class="acts">${acts.map((e,k)=>{const last=k===acts.length-1,wait=e.type==="ask"||e.status==="proposed";
+        return `<li class="act ${last?"cur":""} ${wait?"wait":""}"><span class="tick">${last&&working&&!wait?"▸":(ACT_ICON[e.type]||"✓")}</span><span>${esc(e.title)}${last&&working&&!wait?'<span class="typing"><i></i><i></i><i></i></span>':""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</span></li>`}).join("")||'<li class="act cur"><span class="tick">▸</span><span>Starting…</span></li>'}</ul>`;
+    }else if(s==="done"){inner=`<div class="sum">✓ ${esc(sum[i]||"Done")}</div>`}
+    if(i===5&&s!=="next")inner+=`<div class="secs">${SECTIONS.map(n=>`<div class="sec ${sec[n]||""}"><i>${sec[n]==="confirmed"?"✓":""}</i>${n}<em>${sec[n]==="checking"?"checking…":sec[n]==="confirmed"?"confirmed":""}</em></div>`).join("")}<div class="sec user"><i>✋</i>Declaration · submit · e-Verify<em>you do this</em></div></div>`;
+    return `<div class="stp ${s}" id="stp${i}"><div class="rail"><div class="num">${s==="done"?"✓":i+1}</div></div><div class="body">
+      <div class="sh"><span class="sn">STEP ${i+1}</span><b>${t}</b><span class="badge">${s==="done"?"DONE":s==="now"?"NOW":"NEXT"}</span></div>
+      <div class="sd">${d}</div>${inner}</div></div>`}).join("");
+  if(nowIdx>=0){const el=$("stp"+nowIdx),box=$("tl");
+    const top=el.offsetTop-box.offsetTop-6;if(nowIdx!==lastNow||top+el.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=top;lastNow=nowIdx}
+}
+// ------------------------------------------------------------------ live portal window
+const URL_OF={"Personal Information":"itr/personal-info","Gross Total Income":"itr/gross-total-income","Total Deductions":"itr/deductions","Tax Paid":"itr/tax-paid","Total Tax Liability":"itr/tax-liability"};
+let shotSrc="";
+function renderPortal(ev,working,m){
+  const shots=ev.filter(e=>e.image),sh=shots[shots.length-1],inPortal=ev.some(e=>e.type==="phase"&&e.phase===5);
+  const tag=$("atag");tag.className="atag"+(inPortal&&working?"":" idle");tag.textContent=inPortal?(working?"● Atlas is working":"Atlas paused"):"Atlas idle";
+  $("shotCount").textContent=shots.length?shots.length+" screen"+(shots.length===1?"":"s"):"waiting";
+  $("credit").textContent=m.demo&&shots.length?"Demo frames: official ITR-1 user manual, incometax.gov.in (sample data). A real run shows your own session.":"";
+  if(!sh){document.querySelector(".browser").classList.remove("stopped");document.querySelector(".browser .stopbar")?.remove();$("shot").dataset.stopped="";if(shotSrc){shotSrc="";$("shot").innerHTML='<div class="ph">The portal opens here in Step 6. You log in; Atlas checks each section.</div>';$("shotcap").innerHTML=""}return}
+  const src="/screens/"+encodeURIComponent(sh.image);
+  $("urlPath").textContent=sh.url||URL_OF[sh.section]||(/preview|stops here/i.test(sh.title+" "+(sh.detail||""))?"itr/preview-submit":/form|ITR-1|status|year|reason/i.test(sh.title)?"itr/file-income-tax-return":"dashboard");
+  const stopped=/stops here/i.test(sh.title)||ev.some(e=>e.type==="done");
+  document.querySelector(".browser").classList.toggle("stopped",stopped);
+  if(stopped){tag.className="atag";tag.style.background="var(--scarlet)";tag.textContent="✋ Atlas stopped"}else tag.style.background="";
+  const br=document.querySelector(".browser"),old=br.querySelector(".stopbar");
+  if(stopped&&!old)br.insertAdjacentHTML("beforeend",'<div class="stopbar"><span class="hand">✋</span><span>Atlas stopped here. Submitting is your click.<small>Declaration · Proceed to Validation · Submit · e-Verify with Aadhaar OTP</small></span></div>');
+  if(!stopped&&old)old.remove();
+  if(src!==shotSrc||stopped!==!!$("shot").dataset.stopped){shotSrc=src;$("shot").dataset.stopped=stopped?"1":"";
+    $("shot").innerHTML=`<img src="${src}" alt="Portal step: ${esc(sh.title)}"><div class="chip">${working?"👀 Atlas is checking":"⏸ Waiting"}${sh.section?" · "+esc(sh.section):""}</div>${working&&!stopped?'<div class="scan"></div>':""}`;
+    // point at the button the USER clicks (hotspot in the image's own pixels)
+    const hs=stopped&&(sh.hotspot||(/preview-submit/.test(sh.image)?[960,674,1184,720]:null));
+    if(hs){const img=$("shot").querySelector("img");const place=()=>{const box=$("shot"),W=box.clientWidth,H=box.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;if(!nw)return;
+      const k=Math.min(W/nw,H/nh),ox=(W-nw*k)/2,pad=6,h=document.createElement("div");h.className="hot";
+      h.style.cssText=`left:${ox+hs[0]*k-pad}px;top:${hs[1]*k-pad}px;width:${(hs[2]-hs[0])*k+2*pad}px;height:${(hs[3]-hs[1])*k+2*pad}px`;
+      h.innerHTML="<span>👆 You click this, not Atlas</span>";box.querySelectorAll(".hot").forEach(x=>x.remove());box.appendChild(h)};
+      img.complete?place():img.addEventListener("load",place,{once:true})}
+    $("shotcap").innerHTML=`${esc(sh.title)}${sh.detail?`<small>${esc(sh.detail)}</small>`:""}`}
+}
+// ------------------------------------------------------------------ documents: scan, then pull values out
+const DOCS=["Form 16","AIS","26AS"];
+let docSeen=new Set(),docTimers=[],docAnimMs=0,firstPaint=true;
+const docKey=e=>/form\s?16/i.test(e.title)?"Form 16":/26\s?AS/i.test(e.title)?"26AS":/\bAIS\b/i.test(e.title)?"AIS":e.title.replace(/\s*read.*$/i,"");
+const docId=k=>"doc-"+k.replace(/\W+/g,"");
+function docTile(k){return `<div class="doc" id="${docId(k)}"><div class="paper"><span class="tag">PDF</span><div class="hd"></div>${'<div class="pl"></div>'.repeat(9)}<div class="beam"></div></div>
+  <div><div class="dname">${esc(k)}</div><div class="dstat">waiting</div><ul class="fields"></ul></div></div>`}
+function resetDocs(){docTimers.forEach(clearTimeout);docTimers=[];docSeen=new Set();docAnimMs=0;$("docs").innerHTML=DOCS.map(docTile).join("");$("docCount").textContent="0 / "+DOCS.length}
+function renderDocs(ev){
+  if(!$("docs").children.length)resetDocs();
+  const reads=ev.filter(e=>e.type==="read");
+  for(const e of reads){const k=docKey(e);if(docSeen.has(k))continue;docSeen.add(k);
+    if(!$(docId(k)))$("docs").insertAdjacentHTML("beforeend",docTile(k));
+    docAnimMs=readDoc(k,e,!firstPaint||!!replay)}
+  const total=Math.max(DOCS.length,$("docs").children.length);
+  $("docCount").textContent=docSeen.size+" / "+total+" read";
+  firstPaint=false;
+}
+function readDoc(k,e,animate){
+  const tile=$(docId(k)),st=tile.querySelector(".dstat"),ul=tile.querySelector(".fields"),lines=[...tile.querySelectorAll(".pl")];
+  const fields=(e.detail||"").split(/\s+·\s+/).filter(Boolean);
+  const finish=()=>{tile.classList.remove("scanning");tile.classList.add("done");st.textContent="✓ Read · "+fields.length+" value"+(fields.length===1?"":"s")+" found"};
+  if(!animate){ul.innerHTML=fields.map(f=>`<li style="animation:none">${esc(f)}</li>`).join("");finish();return 0}
+  const sp=parseFloat($("speed").value)||1,scan=1300/sp,gap=520/sp;
+  tile.classList.add("scanning");st.textContent="Reading page 1…";
+  docTimers.push(setTimeout(()=>st.textContent="Reading page 2…",scan*.5));
+  fields.forEach((f,i)=>docTimers.push(setTimeout(()=>{
+    lines.forEach(l=>l.classList.remove("hit"));lines[(i*3+2)%lines.length].classList.add("hit");
+    st.textContent="Found: "+f.split(/\s+₹|\s+\d/)[0];
+    ul.insertAdjacentHTML("beforeend",`<li>${esc(f)}</li>`)},scan+i*gap)));
+  docTimers.push(setTimeout(()=>{lines.forEach(l=>l.classList.remove("hit"));finish()},scan+fields.length*gap+250/sp));
+  return scan+fields.length*gap+400/sp;
+}
+
+// ------------------------------------------------------------------ mismatch check: compare row by row
+let reconKey="",reconAnimMs=0,reconTimers=[];
+const SRC_NAME={form16:"Form 16",ais:"AIS","26as":"26AS",user_docs:"your docs"};
+function clearRecon(){reconTimers.forEach(clearTimeout);reconTimers=[];reconKey="";reconAnimMs=0}
+function buildRecon(rc,animate){
+  clearRecon();reconKey=JSON.stringify(rc);
+  const srcs=[...new Set(rc.rows.flatMap(r=>Object.keys(r.values)))].sort();
+  const red='<div class="redbanner" id="rcRed">⛔ Red flag: TDS is claimed that 26AS doesn\'t show. That credit won\'t be given. Fix it with the deductor before filing.</div>';
+  $("recon").innerHTML=(rc.red_flag&&!animate?red:"")+
+    `<table><tr><th>Item</th>${srcs.map(x=>`<th class="num" style="text-align:right">${esc(SRC_NAME[x]||x)}</th>`).join("")}<th>Status</th><th class="recon-advice">What to do</th></tr>`+
+    rc.rows.map((r,i)=>{const c=/RED/.test(r.status)?"red":/MISMATCH/.test(r.status)?"mm":"ok";
+      return `<tr data-i="${i}" class="${animate?"pend rlive":""}"><td class="c in">${esc(r.item.replace(/_/g," "))}</td>${srcs.map(x=>`<td class="num c">${x in r.values?inr(r.values[x]):"—"}</td>`).join("")}<td class="c"><span class="flag ${c}">${esc(r.status)}</span></td><td class="small muted recon-advice c">${esc(r.advice||"")}</td></tr>`}).join("")+"</table>";
+  const summary=()=>{$("rcCount").textContent=rc.mismatches+" mismatch"+(rc.mismatches===1?"":"es");
+    const t=$("rcTicker");t.className="ticker"+(rc.mismatches?" bad":"");
+    t.innerHTML=`✓ ${rc.rows.length} items compared, ${rc.mismatches?`<b>${rc.mismatches} mismatch${rc.mismatches===1?"":"es"} caught</b>`:"all match"}`};
+  if(!animate){document.querySelectorAll("#recon .c").forEach(c=>c.classList.add("in"));summary();return 0}
+  const sp=parseFloat($("speed").value)||1, rowMs=1150/sp, rows=[...document.querySelectorAll("#recon tr[data-i]")];
+  $("rcCount").textContent="comparing…";
+  rows.forEach((tr,i)=>{const r=rc.rows[i],bad=/MISMATCH|RED/.test(r.status);
+    reconTimers.push(setTimeout(()=>{
+      rows.forEach(x=>x.classList.remove("rscan"));tr.classList.remove("pend");tr.classList.add("rscan");
+      const have=Object.keys(r.values).map(k=>SRC_NAME[k]||k);
+      const t=$("rcTicker");t.className="ticker";
+      t.innerHTML=`🔎 Comparing <b>${esc(r.item.replace(/_/g," "))}</b> · ${have.map(esc).join(" ↔ ")}<span class="typing"><i></i><i></i><i></i></span>`;
+      tr.querySelectorAll(".c:not(.in)").forEach((c,j,all)=>reconTimers.push(setTimeout(()=>c.classList.add("in"),(j===all.length-2?rowMs*.62:j*rowMs*.14)))) ;
+      reconTimers.push(setTimeout(()=>{tr.classList.remove("rscan");tr.classList.add(bad?"hitbad":"hitok");
+        if(bad){t.className="ticker bad";t.innerHTML=`⚠️ <b>${esc(r.item.replace(/_/g," "))}</b>: ${esc(r.status)}`}},rowMs*.7));
+    },i*rowMs));});
+  reconTimers.push(setTimeout(()=>{summary();if(rc.red_flag)$("recon").insertAdjacentHTML("afterbegin",red)},rows.length*rowMs+200));
+  return rows.length*rowMs+400;
+}
+
+// ------------------------------------------------------------------ live demo replay
+let full=null, replay=null;
+function sliceState(s,k){
+  const ev=s.events.slice(0,k);
+  const has=f=>ev.some(f);
+  return {...s,events:ev,
+    tax:has(e=>e.type==="calc")?s.tax:null,
+    recon:has(e=>e.type==="compare"||e.type==="warn"||(e.type==="phase"&&e.phase===3&&e.status==="done"))?s.recon:null,
+    plan:has(e=>e.type==="phase"&&e.phase===4&&e.status==="done")?s.plan:null};
+}
+function resetView(){
+  seen=-1;lastKey="";kpiPrev={};
+  $("hsV").dataset.to="";$("herostat").hidden=true;
+  $("kpis").innerHTML="";$("mini").innerHTML="";
+  $("duel").innerHTML='<div class="empty">Shows up after the tax calculation.</div>';
+  $("wf").innerHTML='<div class="empty">Waiting for tax_calc.py…</div>';$("wfReg").textContent="";
+  $("fixes").innerHTML='<div class="empty">Corrections show up here.</div>';
+  shotSrc="";lastNow=-1;$("shot").innerHTML='<div class="ph">The portal opens here in Step 6. You log in; Atlas checks each section.</div>';$("shotcap").innerHTML="";$("credit").textContent="";
+  resetDocs();
+  clearRecon();$("rcTicker").innerHTML="";$("rcTicker").className="ticker";
+  $("recon").innerHTML='<div class="empty">Waiting for reconcile.py…</div>';$("rcCount").textContent="";
+}
+function showFinale(st){
+  const t=st.tax,r=t?t.results[t.recommended_regime]:null,rc=st.recon,ev=st.events;
+  const docs=ev.filter(e=>e.type==="read").length,fixes=new Set(ev.filter(e=>e.type==="fix").map(e=>e.field)).size;
+  const did=[["Read your documents",`${docs||3} documents: Form 16, AIS, 26AS`],
+    ["Compared every number",rc?`${rc.rows.length} items · ${rc.mismatches} mismatch${rc.mismatches===1?"":"es"} caught`:"Form 16 vs AIS vs 26AS"],
+    ["Picked the better regime",t?`${t.recommended_regime} regime${t.saving_vs_other_regime?` · saves ${inr(t.saving_vs_other_regime)}`:""}`:""],
+    ["Checked all 5 portal sections",fixes?`${fixes} correction${fixes===1?"":"s"}, each one approved by you`:"nothing needed changing"],
+    ["Stopped at the preview","Nothing has been submitted"]];
+  const you=[["Review the preview","Every number, one last look"],["Tick the declaration","and type your place (city)"],["Proceed to Validation → Submit","the submit click is only yours"],["e-Verify with Aadhaar OTP","within 30 days, or the return is invalid"]];
+  const refund=r&&r.net_refund>0;
+  $("finale").innerHTML=`<div class="fin"><span class="eyebrow">Atlas stops here</span><h2>Your turn.</h2>
+    <p class="lead">Atlas filled and checked everything. It does not press Submit; that click is yours.</p>
+    <div class="fincols"><div class="fbox"><h4>✓ Atlas did</h4><ul>${did.map(([a,b],i)=>`<li style="animation-delay:${.15+i*.18}s"><b>✓</b><span>${a}<small>${esc(b)}</small></span></li>`).join("")}</ul></div>
+    <div class="fbox you"><h4>✋ You do</h4><ul>${you.map(([a,b],i)=>`<li style="animation-delay:${1.1+i*.3}s"><b>${i+1}</b><span>${a}<small>${b}</small></span></li>`).join("")}</ul></div></div>
+    <div class="finfoot">${r?`<span class="pill ${refund?"":"pay"}">${refund?"Refund "+inr(r.net_refund):"To pay "+inr(r.net_payable)}</span>`:""}
+    <span class="note">🔒 Atlas never types your PAN, password or OTP, and never submits.</span><span class="close">Esc / click to close</span></div></div>`;
+  $("finale").classList.add("on");
+}
+function hideFinale(){$("finale").classList.remove("on")}
+$("finale").addEventListener("click",()=>{hideFinale();if(replay)stopDemo()});
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2600)}
+function confetti(){const cols=["#3C9BDC","#E8343A","#FFFFFF","#0E2A47","#7CC0EE","#E8343A"];
+  for(let i=0;i<90;i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"vw";
+    c.style.background=cols[i%cols.length];c.style.animationDuration=(2+Math.random()*2.2)+"s";c.style.animationDelay=(Math.random()*.6)+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}}
+const TOAST_ON=e=>e.type==="calc"||e.type==="compare"||e.type==="warn"||e.type==="done"||(e.type==="fix"&&e.status==="verified")||(e.type==="section"&&e.status==="confirmed");
+// camera: scroll to and glow the card that the current event changes
+let camAt=0;
+function follow(e){
+  const target=e.image?"shot":e.type==="calc"?(/HRA|regime/i.test(e.title)?"duel":"kpis"):(e.type==="warn"||e.type==="compare")?"recon":e.type==="fix"?"fixes":
+    e.type==="section"?"tl":e.type==="read"?"docs":e.type==="done"?"kpis":(e.type==="phase"&&e.phase===3&&e.status==="done")?"wf":"feed";
+  const card=$(target)?.closest(".card");if(!card)return;
+  document.querySelectorAll(".card.focus").forEach(c=>c!==card&&c.classList.remove("focus"));card.classList.add("focus");
+  const now=Date.now();if(now-camAt<700)return;camAt=now;
+  const r=card.getBoundingClientRect();
+  if(r.top<70||r.bottom>innerHeight-20)card.scrollIntoView({behavior:"smooth",block:r.height>innerHeight*.8?"start":"center"});
+}
+async function startDemo(){
+  if(replay)return stopDemo();
+  scrollTo({top:0});
+  const r=await fetch("/api/state",{cache:"no-store"});full=await r.json();
+  if(!full.events.length){toast("No activity to replay yet. Run tests/make_demo.py or a real run first.");return}
+  document.body.classList.add("playing");resetView();replay={k:0};render(sliceState(full,0));
+  const cd=$("cd");cd.classList.add("on");
+  for(const n of ["3","2","1"]){$("cdn").textContent=n;$("cdn").style.animation="none";void $("cdn").offsetWidth;$("cdn").style.animation="";await new Promise(res=>setTimeout(res,900));if(!replay)return}
+  cd.classList.remove("on");
+  const step=()=>{if(!replay)return;replay.k++;const st=sliceState(full,replay.k);render(st);
+    const e=full.events[replay.k-1];if(e&&TOAST_ON(e))toast((ICONS[e.type]||"")+" "+e.title);
+    if(e)follow(e);
+    if(e&&e.type==="done"){confetti();replay.t=setTimeout(()=>showFinale(st),2200/parseFloat($("speed").value));return}
+    if(replay.k>=full.events.length){setTimeout(stopDemo,4000);return}
+    const base=e&&(e.type==="calc"||e.type==="done")?2600:e&&e.type==="phase"?1300:1700;
+    // hold on the comparison until every row has been checked
+    const sp=parseFloat($("speed").value);
+    const wait=e&&e.type==="compare"?reconAnimMs+1200/sp:e&&e.type==="read"?docAnimMs+700/sp:e&&e.image?2600/sp:base/sp;
+    replay.t=setTimeout(step,wait)};
+  step();
+}
+function stopDemo(){hideFinale();if(replay&&replay.t)clearTimeout(replay.t);replay=null;document.querySelectorAll(".card.focus").forEach(c=>c.classList.remove("focus"));$("cd").classList.remove("on");document.body.classList.remove("playing");tick()}
+$("playBtn").onclick=startDemo;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideFinale();if(replay)stopDemo()}});
+const qs=new URLSearchParams(location.search);
+
+async function tick(){if(replay)return;try{const r=await fetch("/api/state",{cache:"no-store"});render(await r.json())}catch(e){$("liveTxt").textContent="Dashboard server stopped";$("live").className="live idle"}}
+tick();setInterval(tick,1200);
+if(qs.has("play"))setTimeout(startDemo,600);
+</script>
+</body>
+</html>

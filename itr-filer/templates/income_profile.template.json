@@ -1,0 +1,87 @@
+{
+  "_readme": "Amounts in whole rupees. Every block has a 'source' saying which document/page it came from. Never store PAN, Aadhaar, bank account numbers or passwords here.",
+  "assessment_year": "2026-27",
+  "filing_type": "belated",
+  "itr_form": "ITR-1",
+  "taxpayer": {
+    "age_category": "below60",
+    "resident": true,
+    "nature_of_employment": "Others",
+    "_nature_of_employment_options": "Central Government | State Government | Public Sector Undertaking | Pensioners - Central Government | Pensioners - State Government | Pensioners - PSU | Pensioners - Others | Others (private sector)"
+  },
+  "salary": [
+    {
+      "employer": "Example Pvt Ltd",
+      "gross_salary_17_1": 1200000,
+      "perquisites_17_2": 0,
+      "profit_in_lieu_17_3": 0,
+      "exempt_hra_10_13a": 0,
+      "exempt_lta_10_5": 0,
+      "exempt_other_10": 0,
+      "professional_tax": 2400,
+      "employer_nps_80ccd2": 0,
+      "tds": 45000,
+      "source": "Form16_Example.pdf Part B p2 / Part A p1"
+    }
+  ],
+  "house_property": {
+    "type": "none",
+    "_type_options": "none | self_occupied | let_out | deemed_let_out",
+    "address": "",
+    "owner": "self",
+    "co_owner_share_pct": 100,
+    "tenant_name": "",
+    "_tenant_ids": "Tenant PAN/Aadhaar are NOT stored; the user types them on the portal (only needed if the tenant deducted TDS).",
+    "rent_received": 0,
+    "municipal_tax_paid": 0,
+    "home_loan_interest": 0,
+    "lender_type": "",
+    "_lender_type_options": "Bank | Other (NBFC/HFC/employer)",
+    "loan_sanction_date": "",
+    "loan_amount": 0,
+    "source": ""
+  },
+  "exempt_income": [
+    {"category": "PPF interest", "amount": 0, "source": ""}
+  ],
+  "other_sources": {
+    "savings_interest": 8000,
+    "deposit_interest": 20000,
+    "dividends": 3000,
+    "family_pension": 0,
+    "other": 0,
+    "tds": 2000,
+    "source": "AIS Part B SFT-005 / bank interest certificate"
+  },
+  "capital_gains": {
+    "stcg_111a": 0,
+    "ltcg_112a": 0,
+    "stcg_other_slab": 0,
+    "ltcg_other_12_5": 0,
+    "source": ""
+  },
+  "deductions_old_regime": {
+    "80C": 150000,
+    "80CCD_1B": 0,
+    "80D": 25000,
+    "80E": 0,
+    "80G": 0,
+    "other": 0,
+    "source": "PPF passbook, ELSS statement, health insurance receipt"
+  },
+  "taxes_paid": {
+    "tcs": 0,
+    "advance_tax": 0,
+    "self_assessment_tax": 0,
+    "source": "26AS Part C"
+  },
+  "reconciliation": {
+    "_readme": "Same item as reported by each document. Leave a source out if that document does not show it. reconcile.py compares these.",
+    "salary_gross": {"form16": 1200000, "ais": 1200000, "26as": 1200000},
+    "tds_salary": {"form16": 45000, "ais": 45000, "26as": 45000},
+    "savings_interest": {"user_docs": 8000, "ais": 8000},
+    "deposit_interest": {"user_docs": 20000, "ais": 21500},
+    "dividends": {"user_docs": 3000, "ais": 3000},
+    "tds_other": {"user_docs": 2000, "ais": 2150, "26as": 2150}
+  }
+}
