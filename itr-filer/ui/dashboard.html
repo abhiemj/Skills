@@ -134,7 +134,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hot span{position:absolute;right:0;bottom:calc(100% + 10px);white-space:nowrap;background:var(--scarlet);color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(232,52,58,.35)}
 .hot span:after{content:"";position:absolute;right:22px;top:100%;border:7px solid transparent;border-top-color:var(--scarlet)}
 .browser.stopped{border-color:var(--scarlet);box-shadow:0 0 0 3px rgba(232,52,58,.35),0 12px 34px rgba(232,52,58,.2)}
-.finale{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:24px;overflow:auto;
+.finale{position:fixed;inset:0;z-index:60;display:none;place-items:safe center;padding:24px;overflow:auto;
   background:radial-gradient(400px 140px at 15% 100%,rgba(255,255,255,.9),transparent 70%),radial-gradient(520px 160px at 85% 100%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#2E8FD6,#7CC0EE)}
 .finale.on{display:grid;animation:fadein .5s ease-out}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -157,7 +157,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .finfoot .pill.pay{color:var(--scarlet)}
 .finfoot .note{font-weight:700;text-shadow:0 1px 8px rgba(14,42,71,.25)}
 .finfoot .close{margin-left:auto;font-size:12px;opacity:.85}
-@media (max-width:760px){.fincols{grid-template-columns:1fr}}
+@media (max-width:560px){.fincols{grid-template-columns:1fr}}
+@media (max-height:820px){.finale{padding:14px 18px}.fin h2{font-size:clamp(56px,9vw,96px);margin:6px 0 4px}.fin .lead{font-size:15px;margin:0 0 12px}
+  .fincols{gap:12px}.fbox{padding:12px 14px;border-radius:16px}.fbox h4{margin:0 0 8px;font-size:12px}.fbox ul{gap:7px}
+  .fbox li{font-size:13.5px;grid-template-columns:24px 1fr;gap:8px}.fbox li b{width:22px;height:22px;font-size:12px}.fbox li small{font-size:11.5px}
+  .finfoot{margin-top:12px}.finfoot .pill{font-size:24px;padding:4px 14px}.finfoot .note{font-size:13px}}
 /* step-by-step story */
 .tl{display:flex;flex-direction:column;max-height:1250px;overflow:auto;padding:2px 4px 2px 0;scroll-behavior:smooth}
 .stp{display:grid;grid-template-columns:38px 1fr;gap:12px;position:relative;padding-bottom:14px}
